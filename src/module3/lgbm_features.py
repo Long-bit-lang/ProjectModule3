@@ -71,11 +71,15 @@ class LGBMFeatureBuilder(BaseEstimator, TransformerMixin):
 
     def _prep(self, X):
         df = X.copy()
-        for c in MISSING_COLS:                        
-            df[f"{c}_missing"] = df[c].isna().astype(int)
+        for c in MISSING_COLS:
+            if c not in df.columns:
+                df[c] = np.nan
+            is_empty = df[c].isna() | (df[c].astype(str).str.strip() == "")
+            df[f"{c}_missing"] = is_empty.astype(int)
+            if c == "default_audio_language":
+                df.loc[is_empty, c] = "unknown"
         for c in ["title", "tags", "description", "topic_categories"]:
             df[c] = df[c].fillna("").astype(str)
-        df["default_audio_language"] = df["default_audio_language"].fillna("unknown")
         for c in ["title", "description", "tags"]:
             df[c + "_clean"] = df[c].apply(clean_text)
         return df
@@ -86,7 +90,7 @@ class LGBMFeatureBuilder(BaseEstimator, TransformerMixin):
         ch_pub = pd.to_datetime(df["channel_published_at"], format="ISO8601", utc=True)
         local = pub.dt.tz_convert("Asia/Ho_Chi_Minh")
         out["hour"] = local.dt.hour
-        out["weekday"] = local.dt.dayofweek
+        out["weekday"] = local.dt.day_of_week
         out["channel_age_days"] = (pub - ch_pub).dt.days
 
         for c in NUM_COLS:
