@@ -1,0 +1,62 @@
+{
+  "model": "LightGBM + Optuna",
+  "threshold": 0.3434336874429018,
+  "use_channel_features": true,
+  "best_params": {
+    "n_estimators": 700,
+    "learning_rate": 0.03653575809430381,
+    "num_leaves": 105,
+    "max_depth": 11,
+    "min_child_samples": 89,
+    "subsample": 0.9437430854030089,
+    "colsample_bytree": 0.5631157528503252,
+    "reg_alpha": 9.385986134921993,
+    "reg_lambda": 0.0013560635040849888,
+    "scale_pos_weight": 1.9600274069167511,
+    "cat_smooth": 6.236968824743747,
+    "min_data_per_group": 99
+  },
+  "cv_pr_auc": 0.5535267931370715,
+  "test_metrics": {
+    "ROC-AUC": 0.8396693883128828,
+    "PR-AUC": 0.584335341478723,
+    "F1": 0.5370470524607897,
+    "Precision": 0.4401595744680851,
+    "Recall": 0.688626907073509
+  },
+  "required_input_columns": [
+    "caption",
+    "category_name",
+    "channel_country",
+    "channel_published_at",
+    "channel_subscribers",
+    "channel_total_views",
+    "channel_video_count",
+    "default_audio_language",
+    "default_language",
+    "definition",
+    "desc_full_char_len",
+    "desc_full_word_count",
+    "desc_has_timestamps",
+    "desc_hashtag_count",
+    "desc_url_count",
+    "description",
+    "dimension",
+    "duration_sec",
+    "licensed_content",
+    "made_for_kids",
+    "published_at",
+    "tag_count",
+    "tags",
+    "title",
+    "topic_categories"
+  ],
+  "versions": {
+    "python": "3.12.15",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5"
+  },
+  "note": "Pipeline nhận dữ liệu thô; cần import module3.lgbm_features (thêm thư mục src vào sys.path)."
+}
