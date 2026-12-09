@@ -64,7 +64,13 @@ def make_features(df):
     z["desc_visible_len"] = desc.str.len()
     z["desc_word_count"] = desc.str.split().str.len()
 
-    z["tags_missing"] = df["tags"].isna().astype(int)
+    if "tags" in df.columns:
+        tags_raw = df["tags"]
+        z["tags_missing"] = (
+            tags_raw.isna() | (tags_raw.astype(str).str.strip() == "")
+        ).astype(int)
+    else:
+        z["tags_missing"] = 1
     z["title_has_number"] = (
         title.str.contains(r"\d").astype(int)
     )
