@@ -1,0 +1,71 @@
+{
+  "model": "Random Forest + Optuna",
+  "threshold": 0.2669657481099724,
+  "n_features": 107,
+  "best_params": {
+    "max_depth": 24,
+    "min_samples_split": 12,
+    "min_samples_leaf": 7,
+    "max_features": 0.22,
+    "max_samples": 0.9434292590488403,
+    "class_weight": null,
+    "n_estimators": 300
+  },
+  "baseline_cv_pr_auc": 0.560173444628012,
+  "cv_pr_auc": 0.5642749505029899,
+  "oof_roc_auc": 0.8332939383323871,
+  "oof_pr_auc": 0.5688853429144386,
+  "train_roc_auc": 0.981833209525907,
+  "train_pr_auc": 0.9300235093474049,
+  "train_sec": 36.57,
+  "predict_sec": 1.733,
+  "confusion_matrix": {
+    "TN": 5244,
+    "FP": 1079,
+    "FN": 489,
+    "TP": 953
+  },
+  "test_metrics": {
+    "Ngưỡng": 0.267,
+    "ROC-AUC": 0.8437785089022902,
+    "PR-AUC": 0.5995359296709685,
+    "F1": 0.5486470926885435,
+    "Precision": 0.468996062992126,
+    "Recall": 0.6608876560332871,
+    "Accuracy": 0.7980682549903413,
+    "Log-Loss": 0.3506103573269636,
+    "Brier": 0.10975149982181853
+  },
+  "required_input_columns": [
+    "caption",
+    "category_name",
+    "channel_country",
+    "channel_published_at",
+    "channel_subscribers",
+    "channel_total_views",
+    "channel_video_count",
+    "default_audio_language",
+    "default_language",
+    "definition",
+    "desc_full_char_len",
+    "desc_full_word_count",
+    "desc_has_timestamps",
+    "desc_hashtag_count",
+    "desc_url_count",
+    "description",
+    "duration_sec",
+    "licensed_content",
+    "made_for_kids",
+    "published_at",
+    "tag_count",
+    "tags",
+    "title",
+    "topic_categories"
+  ],
+  "versions": {
+    "python": "3.12.15",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5"
+  }
+}
