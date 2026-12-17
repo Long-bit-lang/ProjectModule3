@@ -9,7 +9,10 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+from module3.channel_history import HIST_COLS
 
 POST_PUBLISH_LEAKAGE_COLS = [
     "view_count", "like_count", "comment_count", "channel_median_views",
@@ -22,7 +25,7 @@ NUM_COLS = [
     "duration_sec", "tag_count", "channel_subscribers", "channel_total_views",
     "channel_video_count", "desc_full_char_len", "desc_full_word_count",
     "desc_url_count", "desc_hashtag_count", "desc_has_timestamps",
-]
+] + HIST_COLS
 CAT_COLS = [
     "category_name", "channel_country", "default_language", "default_audio_language",
     "dimension", "definition", "caption", "licensed_content", "made_for_kids",
@@ -63,8 +66,11 @@ class LGBMFeatureBuilder(BaseEstimator, TransformerMixin):
     """Dữ liệu thô -> ma trận đặc trưng. Mọi thứ 'học' (bảng mã category, TF-IDF)
     chỉ được fit trên dữ liệu đưa vào fit()."""
 
-    def __init__(self, use_channel=True, title_max=5000, desc_max=5000, tags_max=2000):
+    def __init__(self, use_channel=True, use_tfidf=True, svd_components=0,
+                 title_max=5000, desc_max=5000, tags_max=2000):
         self.use_channel = use_channel
+        self.use_tfidf = use_tfidf
+        self.svd_components = svd_components
         self.title_max = title_max
         self.desc_max = desc_max
         self.tags_max = tags_max
@@ -94,7 +100,8 @@ class LGBMFeatureBuilder(BaseEstimator, TransformerMixin):
         out["channel_age_days"] = (pub - ch_pub).dt.days
 
         for c in NUM_COLS:
-            out[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
+            col_val = df[c] if c in df.columns else np.nan
+            out[c] = pd.to_numeric(col_val, errors="coerce").astype(float)
 
         title = df["title"]
         out["title_len"] = title.str.len()
@@ -118,30 +125,55 @@ class LGBMFeatureBuilder(BaseEstimator, TransformerMixin):
         df = self._prep(X)
         self.cats_ = {}
         tab = self._tabular(df, fit=True)
-        self.tfidf_title_ = TfidfVectorizer(ngram_range=(1, 2), min_df=3,
-                                            max_features=self.title_max,
-                                            sublinear_tf=True).fit(df["title_clean"])
-        self.tfidf_desc_ = TfidfVectorizer(ngram_range=(1, 2), min_df=5,
-                                           max_features=self.desc_max,
-                                           sublinear_tf=True).fit(df["description_clean"])
-        self.tfidf_tags_ = TfidfVectorizer(ngram_range=(1, 2), min_df=3,
-                                           max_features=self.tags_max,
-                                           sublinear_tf=True).fit(df["tags_clean"])
         self.n_tabular_ = tab.shape[1]
         self.tabular_names_ = list(tab.columns)
-        self.feature_names_ = (
-            self.tabular_names_
-            + ["title_" + t for t in self.tfidf_title_.get_feature_names_out()]
-            + ["desc_" + t for t in self.tfidf_desc_.get_feature_names_out()]
-            + ["tags_" + t for t in self.tfidf_tags_.get_feature_names_out()])
+
+        if self.use_tfidf:
+            self.tfidf_title_ = TfidfVectorizer(
+                ngram_range=(1, 2), min_df=3, max_features=self.title_max, sublinear_tf=True
+            ).fit(df["title_clean"])
+            self.tfidf_desc_ = TfidfVectorizer(
+                ngram_range=(1, 2), min_df=5, max_features=self.desc_max, sublinear_tf=True
+            ).fit(df["description_clean"])
+            self.tfidf_tags_ = TfidfVectorizer(
+                ngram_range=(1, 2), min_df=3, max_features=self.tags_max, sublinear_tf=True
+            ).fit(df["tags_clean"])
+            self.feature_names_ = (
+                self.tabular_names_
+                + ["title_" + t for t in self.tfidf_title_.get_feature_names_out()]
+                + ["desc_" + t for t in self.tfidf_desc_.get_feature_names_out()]
+                + ["tags_" + t for t in self.tfidf_tags_.get_feature_names_out()]
+            )
+        elif self.svd_components and self.svd_components > 0:
+            text_tt = (df["title_clean"] + " " + df["tags_clean"]).str.strip()
+            self.tfidf_tt_ = TfidfVectorizer(
+                ngram_range=(1, 2), min_df=3,
+                max_features=self.title_max + self.tags_max, sublinear_tf=True
+            )
+            X_tt = self.tfidf_tt_.fit_transform(text_tt)
+            self.svd_ = TruncatedSVD(n_components=self.svd_components, random_state=42)
+            self.svd_.fit(X_tt)
+            self.feature_names_ = self.tabular_names_ + [
+                f"svd_tt_{i}" for i in range(self.svd_components)
+            ]
+        else:
+            self.feature_names_ = list(self.tabular_names_)
         return self
 
     def transform(self, X):
         df = self._prep(X)
         tab = self._tabular(df)
-        return sp.hstack([
-            sp.csr_matrix(tab.values.astype(np.float32)),
-            self.tfidf_title_.transform(df["title_clean"]),
-            self.tfidf_desc_.transform(df["description_clean"]),
-            self.tfidf_tags_.transform(df["tags_clean"]),
-        ]).tocsr()
+        tab_arr = tab.values.astype(np.float32)
+
+        if self.use_tfidf:
+            return sp.hstack([
+                sp.csr_matrix(tab_arr),
+                self.tfidf_title_.transform(df["title_clean"]),
+                self.tfidf_desc_.transform(df["description_clean"]),
+                self.tfidf_tags_.transform(df["tags_clean"]),
+            ]).tocsr()
+        if self.svd_components and self.svd_components > 0:
+            text_tt = (df["title_clean"] + " " + df["tags_clean"]).str.strip()
+            svd_arr = self.svd_.transform(self.tfidf_tt_.transform(text_tt)).astype(np.float32)
+            return np.hstack([tab_arr, svd_arr])
+        return tab_arr

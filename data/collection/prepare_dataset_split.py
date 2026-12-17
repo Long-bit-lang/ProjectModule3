@@ -18,11 +18,15 @@ Thiết kế chuẩn học thuật Machine Learning (Zero Data Leakage):
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedShuffleSplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from module3.channel_history import add_channel_history_to_split
 
 VIRAL_RATIO_THRESHOLD = 2.0
 MIN_VIEWS_FLOOR = 10_000
@@ -138,6 +142,10 @@ def prepare_and_split(
             & (part_df["view_count"] >= MIN_VIEWS_FLOOR)
             & (eng_rate >= train_eng_floor)
         ).astype(int)
+
+    train_df, test_df = add_channel_history_to_split(
+        train_df, test_df, include_view_history=False
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     train_path = output_dir / "youtube_train.csv"
