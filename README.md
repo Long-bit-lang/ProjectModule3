@@ -8,15 +8,14 @@ Hệ thống **End-to-End Machine Learning** đóng vai trò như một **"Cố 
 
 ## 1. Thành viên và phân công
 
-Nhóm áp dụng mô hình **3 nhánh Modeling độc lập (Parallel End-to-End Modeling Tracks)**: mỗi thành viên phụ trách mô hình sẽ tự thực hiện trọn vẹn từ **EDA $\rightarrow$ Preprocessing $\rightarrow$ Feature Engineering $\rightarrow$ Modeling & Optuna Tuning $\rightarrow$ Error Analysis** sao cho phù hợp nhất với bản chất toán học (Inductive Bias) của thuật toán mình đảm nhận, sau đó chấm điểm Benchmark công bằng trên cùng tập `youtube_test.csv`.
+Nhóm áp dụng mô hình **2 nhánh Modeling độc lập (Parallel End-to-End Modeling Tracks)**: mỗi thành viên phụ trách mô hình sẽ tự thực hiện trọn vẹn từ **EDA $\rightarrow$ Preprocessing $\rightarrow$ Feature Engineering $\rightarrow$ Modeling & Optuna Tuning $\rightarrow$ Error Analysis** sao cho phù hợp nhất với bản chất toán học (Inductive Bias) của thuật toán mình đảm nhận, sau đó chấm điểm Benchmark công bằng trên cùng tập `youtube_test.csv`.
 
 | Họ tên | MSSV | Vai trò | Phụ trách chi tiết |
 |---|---|---|---|
 | **Nguyễn Hoàng Long** | [MSSV] | **Leader / Data & XAI** | Thu thập & chuẩn hóa dữ liệu (`data/collection/`), Explainability SHAP/LIME (`05_Explainability.ipynb`), điều phối, review PR, báo cáo, slide, README |
 | **Thịnh** | [MSSV] | **Backend / Frontend** | Xây dựng REST API với FastAPI (`backend/`), giao diện Web App với Streamlit (`frontend/`), tích hợp mô hình & SHAP, kiểm thử demo |
-| **[Thành viên 3]** | [MSSV] | **ML Engineer (Track 1)** | Tự thực hiện EDA, Preprocessing, Feature Engineering (nhấn mạnh Feature Selection & SVD), huấn luyện & tuning **Random Forest** bằng Optuna, đánh giá & Error Analysis (Confusion Matrix) |
-| **[Thành viên 4]** | [MSSV] | **ML Engineer (Track 2)** | Tự thực hiện EDA, Preprocessing, Feature Engineering (nhấn mạnh Interaction Ratios & Cyclical Time), huấn luyện & tuning **XGBoost** bằng Optuna, đánh giá & Error Analysis (Confusion Matrix) |
-| **[Thành viên 5]** | [MSSV] | **ML Engineer (Track 3)** | Tự thực hiện EDA, Preprocessing, Feature Engineering (nhấn mạnh Native Categorical & TF-IDF N-grams), huấn luyện & tuning **LightGBM** bằng Optuna, đánh giá & Error Analysis (Confusion Matrix) |
+| **[Thành viên 3]** | [MSSV] | **ML Engineer (Track 1)** | Tự thực hiện EDA, Preprocessing, Feature Engineering (nhấn mạnh Interaction Ratios & Cyclical Time), huấn luyện & tuning **XGBoost** bằng Optuna, đánh giá & Error Analysis (Confusion Matrix) |
+| **[Thành viên 4]** | [MSSV] | **ML Engineer (Track 2)** | Tự thực hiện EDA, Preprocessing, Feature Engineering (nhấn mạnh Native Categorical & TF-IDF N-grams), huấn luyện & tuning **LightGBM** bằng Optuna, đánh giá & Error Analysis (Confusion Matrix) |
 
 ---
 
@@ -36,17 +35,33 @@ Nhóm áp dụng mô hình **3 nhánh Modeling độc lập (Parallel End-to-End
 > **Quy tắc chống Rò rỉ dữ liệu (Zero Data Leakage):** Khi huấn luyện mô hình, bắt buộc loại bỏ 8 cột hậu nghiệm chỉ xuất hiện sau khi đăng video khỏi ma trận đặc trưng `X`:
 > `['view_count', 'like_count', 'comment_count', 'channel_median_views', 'viral_ratio', 'viral_score_log', 'engagement_rate', 'is_viral']`.
 
+### Đặc tả dữ liệu thu thập & lưu trữ (`data/raw/`)
+
+| Nhóm thuộc tính | Các cột dữ liệu (Tổng: 31 cột API + 10 cột chuẩn hóa = 41 cột) | Nguồn | Vai trò lưu trữ & sử dụng |
+|---|---|---|---|
+| **1. Định danh & Truy vết** *(6 cột)* | `video_id`, `channel_id`, `channel_title`, `channel_custom_url`, `thumbnail_url`, `crawled_at` | YouTube API | Truy vết, phân tầng theo kênh & Error Analysis (**loại khỏi `X`**) |
+| **2. Quy mô & Lịch sử Kênh** *(5 cột)* | `channel_published_at`, `channel_country`, `channel_subscribers`, `channel_total_views`, `channel_video_count` | YouTube API | Đặc trưng bối cảnh kênh (`channel_age_days`, tỷ số hiệu suất) |
+| **3. Nội dung & Ngôn ngữ** *(7 cột)* | `title`, `description` *(500 ký tự đầu)*, `tags`, `tag_count`, `default_language`, `default_audio_language`, `topic_categories` | YouTube API | **Đầu vào `X`**: tâm lý tiêu đề, TF-IDF N-grams & cờ thiếu |
+| **4. Kỹ thuật, Danh mục & Thời gian** *(10 cột)* | `category_id`, `category_name`, `published_at`, `duration_iso`, `duration_sec`, `dimension`, `definition`, `caption`, `licensed_content`, `made_for_kids` | YouTube API | **Đầu vào `X`**: giờ vàng (VN), thứ trong tuần, độ dài & phân loại |
+| **5. Thống kê mô tả gốc** *(5 cột)* | `desc_full_char_len`, `desc_full_word_count`, `desc_url_count`, `desc_hashtag_count`, `desc_has_timestamps` | `prepare_dataset_split.py` | **Đầu vào `X`**: bảo toàn thống kê toàn văn trước khi cắt ngắn `description` |
+| **6. Hậu nghiệm & Nhãn** *(8 cột)* | `view_count`, `like_count`, `comment_count` *(API)* + `channel_median_views`, `viral_ratio`, `viral_score_log`, `engagement_rate`, `is_viral` | API + `prepare_dataset_split.py` | Tạo nhãn `y = is_viral` & phân tích lỗi (**cấm đưa vào `X`**) |
+
+**Các tệp lưu trữ trong `data/raw/`:**
+- `youtube_videos_raw.csv` (`39.696 × 31`, `64 MB`, `.gitignore`): bản sao lưu thô trực tiếp từ API (giữ toàn văn `description` gốc).
+- `youtube_train.csv` (`31.058 × 41`, `35 MB`, lưu trên Git): tập huấn luyện chuẩn 80% dùng chung cho cả 3 nhánh (Baseline, XGBoost, LightGBM).
+- `youtube_test.csv` (`7.765 × 41`, `8.6 MB`, lưu trên Git): tập kiểm thử cố định 20% phục vụ Benchmark.
+
 ---
 
-## 3. Kết quả chính (Benchmark trên tập `youtube_test.csv`)
+## 3. Kết quả chính (Benchmark trên tập `youtube_test.csv` — 7.765 videos)
 
-| Mô hình | ROC-AUC | PR-AUC | F1-Score | Precision | Recall | Ghi chú |
-|---|:---:|:---:|:---:|:---:|:---:|---|
-| Baseline (`LogisticRegression`) | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | Mô hình cơ sở tham chiếu |
-| **Random Forest** *(Optuna tuned)* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | Nhánh ML 1 (Bagging) |
-| **XGBoost** *(Optuna tuned)* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | Nhánh ML 2 (Depth-wise Boosting) |
-| **LightGBM** *(Optuna tuned)* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | *[待 điền]* | Nhánh ML 3 (Leaf-wise Boosting) |
-| **[Mô hình tốt nhất]** | **[待 điền]** | **[待 điền]** | **[待 điền]** | **[待 điền]** | **[待 điền]** | **Mô hình đóng gói triển khai (`best_model.joblib`)** |
+| Mô hình | Ngưỡng OOF | ROC-AUC | PR-AUC | F1-Score | Precision | Recall | Log-Loss | Predict (s) | Ghi chú |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
+| `DummyClassifier` (`most_frequent`) | 0.500 | 0.5000 | 0.1857 | 0.0000 | 0.0000 | 0.0000 | 2.9932 | 0.000 | Đoán toàn bộ 0 (Acc 81.43%) |
+| Baseline (`LogisticRegression`, thr 0.50) | 0.500 | 0.8025 | 0.5066 | 0.3535 | 0.6506 | 0.2427 | 0.3822 | 1.965 | Tuyến tính mặc định |
+| Baseline (`LogisticRegression`, OOF) | 0.254 | 0.8025 | 0.5066 | 0.4969 | 0.4302 | 0.5881 | 0.3822 | 1.783 | Tuyến tính tối ưu ngưỡng OOF |
+| **XGBoost** *(Optuna tuned)* | 0.461 | 0.8088 | 0.5322 | 0.5084 | 0.4270 | 0.6283 | 0.4383 | **0.283** | 37 cột bảng thuần (nhanh nhất) |
+| **LightGBM** *(Optuna tuned)* | 0.343 | **0.8397** | **0.5843** | **0.5370** | 0.4402 | **0.6886** | **0.3671** | 1.801 | 12.029 cột TF-IDF (**dẫn đầu ROC-AUC, PR-AUC, F1, Recall & Log-Loss**; 1.97 MB) |
 
 **Phương pháp phân chia & đánh giá:**
 - Chia tập Train/Test (80/20) bằng **Phân tầng kép (Dual Stratification)** theo tổ hợp `channel_id` $\times$ `is_viral` kết hợp **Stratified K-Fold Cross-Validation** trên tập Train — đảm bảo cả 223 kênh đều xuất hiện đúng tỷ lệ 80/20 ở cả hai tập và giữ nguyên phân phối nhãn `~18.4% Viral` trên từng kênh.
@@ -61,24 +76,41 @@ Nhóm áp dụng mô hình **3 nhánh Modeling độc lập (Parallel End-to-End
 │   ├── raw/
 │   │   ├── youtube_train.csv             # Tập huấn luyện chuẩn (31.058 dòng x 41 cột)
 │   │   └── youtube_test.csv              # Tập kiểm thử cố định (7.765 dòng x 41 cột)
-│   ├── processed/                        # Dữ liệu sau tiền xử lý & tạo đặc trưng
+│   ├── processed/
+│   │   ├── channel_folds.csv             # 223 kênh -> 3 cách chia 5 fold cố định (fold, fold_r2, fold_r3)
+│   │   ├── channel_history.csv           # Đặc trưng lịch sử kênh từ metadata (h_*) theo video_id
+│   │   ├── view_history.csv              # Đặc trưng từ lượt xem các video trước (v_*), tùy chọn
+│   │   ├── eval_meta.csv                 # Cờ & nhãn phụ để đánh giá (không phải đặc trưng)
+│   │   └── SHA256SUMS                    # Mã kiểm tra của dữ liệu gốc và các file phụ
 │   └── collection/
 │       ├── crawl_youtube.py              # Script thu thập dữ liệu qua YouTube Data API v3
 │       └── prepare_dataset_split.py      # Script gán nhãn Viral 3 lớp & chia Stratified Train/Test
 ├── notebooks/
-│   ├── 01_EDA.ipynb                      # Khám phá & trực quan hóa dữ liệu
-│   ├── 02_Preprocessing.ipynb            # Làm sạch & chuẩn hóa dữ liệu
-│   ├── 03_Feature_Engineering.ipynb      # Trích xuất đặc trưng NLP, Temporal, Channel & Metadata
-│   ├── 04_Modeling.ipynb                 # Huấn luyện, Optuna tuning, Benchmark & Error Analysis
+│   ├── track_baseline/                   # Nhánh Baseline (DummyClassifier & LogisticRegression)
+│   ├── track_xgb/                        # Nhánh ML 1: XGBoost + Ratios/TargetEnc + Optuna (01..04)
+│   ├── track_lgbm/                       # Nhánh ML 2: LightGBM + Native Cat/TF-IDF + Optuna (01..04)
 │   └── 05_Explainability.ipynb           # Giải thích mô hình với SHAP & LIME
+├── src/module3/
+│   ├── baseline_features.py              # Feature Transformer cho Baseline
+│   ├── xgboost_features.py               # Feature Transformer cho XGBoost (37 cột bảng)
+│   ├── lgbm_features.py                  # Feature Transformer cho LightGBM (12.029 cột)
+│   ├── shared_data.py                    # Nạp dữ liệu dùng chung, vai trò cột, tạo & kiểm tra file phụ
+│   ├── channel_history.py                # Đặc trưng lịch sử kênh từ metadata (h_*)
+│   ├── view_history.py                   # Đặc trưng lịch sử từ lượt xem (v_*), trễ 14 ngày
+│   └── evaluation.py                     # Fold cố định theo kênh, chấm CV, ngưỡng F1, hiệu chuẩn
 ├── backend/                              # FastAPI Server
 │   ├── main.py                           # Endpoints /health, /predict
 │   ├── schemas.py                        # Pydantic validation schemas
-│   ├── model/best_model.joblib           # Pipeline mô hình tốt nhất đã huấn luyện
+│   ├── model/
+│   │   ├── baseline_pipeline.joblib      # Baseline LogisticRegression pipeline
+│   │   ├── xgboost_pipeline.joblib       # XGBoost + Optuna pipeline (1.23 MB)
+│   │   └── lgbm_pipeline.joblib          # LightGBM + Optuna pipeline (1.97 MB)
 │   └── requirements.txt
 ├── frontend/                             # Giao diện người dùng Streamlit
 │   ├── app.py                            # AI YouTube Viral Content Studio
 │   └── requirements.txt
+├── docs/HUONG_DAN_TUNING.md              # Hướng dẫn tuning XGBoost/LightGBM trên lớp dữ liệu dùng chung
+├── tests/test_shared_data.py             # Kiểm thử lớp dữ liệu dùng chung
 ├── report/Final_Report.pdf               # Báo cáo tổng kết đồ án
 ├── presentation/Demo_Slides.pdf          # Slide thuyết trình bảo vệ
 ├── .env.example                          # Mẫu cấu hình YOUTUBE_API_KEY
@@ -192,9 +224,9 @@ Dự đoán xác suất video đạt **Viral Hit** và trả về các đặc tr
 ## 8. Quy ước làm việc nhóm
 
 - Nhánh `main` luôn ở trạng thái chạy ổn định; mọi thay đổi đi qua Pull Request và cần ít nhất 1 thành viên review.
-- Mỗi thành viên phát triển trên nhánh riêng: `feature/<ten-tinh-nang>` (ví dụ: `feature/model-random-forest`, `feature/model-xgboost`, `feature/model-lightgbm`, `feature/shap-explainability`, `feature/fastapi-streamlit`); merge xong thì xóa nhánh.
+- Mỗi thành viên phát triển trên nhánh riêng: `feature/<ten-tinh-nang>` (ví dụ: `feature/model-xgboost`, `feature/model-lightgbm`, `feature/shap-explainability`, `feature/fastapi-streamlit`); merge xong thì xóa nhánh.
 - Commit tuân theo chuẩn Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:` kèm mô tả ngắn gọn.
-- Cả 3 nhánh mô hình sử dụng cố định tập `data/raw/youtube_train.csv` và `data/raw/youtube_test.csv` để đảm bảo kết quả Benchmark nhất quán tuyệt đối.
+- Cả 3 nhánh (Baseline, XGBoost, LightGBM) sử dụng cố định tập `data/raw/youtube_train.csv` và `data/raw/youtube_test.csv` để đảm bảo kết quả Benchmark nhất quán tuyệt đối.
 
 ---
 

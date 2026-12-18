@@ -62,7 +62,7 @@
 \fancyhf{}
 \fancyhead[L]{\textit{\small Hệ thống dự đoán tiềm năng Viral video YouTube}}
 \renewcommand{\headrulewidth}{0.5pt}
-\fancyfoot[L]{\small Nguyễn Hoàng Long -- Thịnh -- [Thành viên 3] -- [Thành viên 4] -- [Thành viên 5]}
+\fancyfoot[L]{\small Nguyễn Hoàng Long -- Thịnh -- [Thành viên 3] -- [Thành viên 4]}
 \fancyfoot[R]{\small \thepage}
 \renewcommand{\footrulewidth}{0.5pt}
 
@@ -124,7 +124,7 @@
     \vspace{0.35cm}
     {\fontsize{17}{23}\selectfont\bfseries\color{dutnavy} XÂY DỰNG HỆ THỐNG DỰ ĐOÁN TIỀM NĂNG VIRAL \\ VIDEO YOUTUBE BẰNG MACHINE LEARNING VÀ XAI \\}
     \vspace{0.25cm}
-    {\small\textit{\color{mutedgray}(Bản cập nhật -- Đã hoàn thiện mô hình LightGBM \& XGBoost; đang chờ bổ sung Random Forest)}}
+    {\small\textit{\color{mutedgray}(Đánh giá \& So sánh 2 Mô hình Ensemble Learning: LightGBM và XGBoost)}}
 
     \vspace{2.2cm}
     \begin{flushleft}
@@ -134,8 +134,7 @@
             \textbf{SINH VIÊN THỰC HIỆN:} & Nguyễn Hoàng Long \textit{(Leader / Data \& XAI)} \\
                                             & Thịnh \textit{(Backend / Frontend)} \\
                                             & [Thành viên 3 -- \textit{Nhánh LightGBM}] \\
-                                            & [Thành viên 4 -- \textit{Nhánh Random Forest}] \\
-                                            & [Thành viên 5 -- \textit{Nhánh XGBoost}] \\
+                                            & [Thành viên 4 -- \textit{Nhánh XGBoost}] \\
         \end{tabular}
     \end{flushleft}
 
@@ -167,7 +166,7 @@
 
 Trong bối cảnh nền kinh tế sáng tạo nội dung (Creator Economy) phát triển bùng nổ, việc dự báo khả năng lan tỏa (Viral Hit) của một video trước thời điểm phát hành đóng vai trò quan trọng giúp nhà sáng tạo nội dung tối ưu hóa tiêu đề, mô tả, bộ từ khóa SEO và khung giờ đăng tải. Nghiên cứu này đề xuất và triển khai hệ thống phân loại nhị phân dự đoán tiềm năng Viral của video YouTube tại Việt Nam trên bộ dữ liệu thực tế gồm \textbf{38.823 video} thu thập từ \textbf{223 kênh} thông qua YouTube Data API v3. Nhãn mục tiêu \texttt{is\_viral} được xây dựng theo bộ tiêu chí 3 lớp kết hợp phân tách phân tầng kép (Dual Stratification) và cơ chế chống rò rỉ dữ liệu nghiêm ngặt.
 
-Về mặt mô hình hóa, nhóm thiết kế kiến trúc gồm ba thuật toán học máy tổ hợp (Ensemble Learning): \textbf{LightGBM}, \textbf{XGBoost} và \textbf{Random Forest}. Trong phiên bản báo cáo hiện tại, hai nhánh \textbf{LightGBM} và \textbf{XGBoost} kết hợp tối ưu siêu tham số Bayes bằng \textbf{Optuna} (5-fold StratifiedKFold) đã được hoàn thiện và kiểm thử trên tập kiểm thử độc lập (\texttt{youtube\_test.csv}, 7.765 video). Cụ thể, \textbf{LightGBM + Optuna} (29 đặc trưng bảng + 12.000 đặc trưng văn bản TF-IDF N-grams) đạt \textbf{ROC-AUC = 0,8397}, \textbf{PR-AUC = 0,5843} (gấp 3,15 lần ngưỡng đoán ngẫu nhiên) và \textbf{F1-Score = 0,5370} (Recall \textbf{68,86\%}). Trong khi đó, \textbf{XGBoost + Optuna} sử dụng bộ \textbf{37 đặc trưng bảng thuần túy} (Interaction Ratios, Cyclical Time Encoding và Target Encoding, không sử dụng TF-IDF hay 3 cột quy mô kênh) đạt \textbf{ROC-AUC = 0,8088}, \textbf{PR-AUC = 0,5322} và \textbf{F1-Score = 0,5084} (Recall \textbf{62,83\%}), đều vượt trội so với mô hình cơ sở Logistic Regression (\texttt{ROC-AUC = 0,8026}, \texttt{PR-AUC = 0,5065}). Kết quả nhánh \textbf{Random Forest} và mô-đun giải thích SHAP/Web App sẽ được cập nhật hoàn thiện ở giai đoạn cuối.
+Về mặt mô hình hóa, nhóm thiết kế và tối ưu hóa song song hai thuật toán học máy tổ hợp (Ensemble Learning): \textbf{LightGBM} và \textbf{XGBoost} kết hợp tối ưu siêu tham số Bayes bằng \textbf{Optuna} và tinh chỉnh ngưỡng phân loại out-of-fold trên tập Train, đồng thời đối chiếu với nhánh cơ sở \textbf{Baseline} (\texttt{DummyClassifier} và \texttt{LogisticRegression}). Kết quả đánh giá trên tập kiểm thử độc lập (\texttt{youtube\_test.csv}, 7.765 video) cho thấy cả hai mô hình Ensemble đều vượt trội so với Baseline Logistic Regression (\texttt{ROC-AUC = 0,8025}, \texttt{PR-AUC = 0,5066}, \texttt{F1 = 0,4969} tại ngưỡng OOF). Trong đó, \textbf{LightGBM + Optuna} (29 đặc trưng bảng + 12.000 đặc trưng văn bản TF-IDF N-grams) đạt hiệu năng tổng thể cao nhất với \textbf{ROC-AUC = 0,8397}, \textbf{PR-AUC = 0,5843} (gấp 3,15 lần ngưỡng ngẫu nhiên), \textbf{F1-Score = 0,5370}, độ phủ Recall cao nhất (\textbf{68,86\%}) và hiệu chuẩn xác suất tốt nhất (\texttt{Log-Loss = 0,3671}, \texttt{Brier = 0,1162}). \textbf{XGBoost + Optuna} sử dụng bộ \textbf{37 đặc trưng bảng thuần túy} (không dùng TF-IDF hay 3 cột quy mô kênh) đạt \textbf{ROC-AUC = 0,8088}, \textbf{PR-AUC = 0,5322}, \textbf{F1 = 0,5084} với tốc độ dự đoán nhanh nhất (\textbf{0,283 giây} cho 7.765 video). Nghiên cứu tạo nền tảng vững chắc cho giai đoạn tích hợp mô-đun giải thích SHAP/LIME và ứng dụng Web App tư vấn thời gian thực.
 
 \newpage
 
@@ -184,7 +183,7 @@ Xuất phát từ nhu cầu thực tiễn đó, đề tài được lựa chọn
 
 \subsection{Mục tiêu nghiên cứu}
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Mục tiêu tổng quát:} Xây dựng quy trình học máy đầu-cuối (End-to-End ML Pipeline) để dự đoán khả năng trở thành \textit{Viral Hit} của video YouTube bằng ba thuật toán Ensemble Learning: \textbf{LightGBM}, \textbf{Random Forest} và \textbf{XGBoost}.
+    \item \textbf{Mục tiêu tổng quát:} Xây dựng quy trình học máy đầu-cuối (End-to-End ML Pipeline) để dự đoán khả năng trở thành \textit{Viral Hit} của video YouTube bằng hai thuật toán Ensemble Learning: \textbf{LightGBM} và \textbf{XGBoost}.
     \item \textbf{Mục tiêu cụ thể:}
     \begin{itemize}[leftmargin=1.5em]
         \item \textbf{Dữ liệu:} Thu thập dữ liệu thực tế từ 223 kênh YouTube Việt Nam qua YouTube Data API v3; thiết kế tiêu chí gán nhãn Viral chặt chẽ và chia tập Train/Test chuẩn hóa không rò rỉ dữ liệu.
@@ -203,7 +202,7 @@ Xuất phát từ nhu cầu thực tiễn đó, đề tài được lựa chọn
 Các mô hình tuyến tính truyền thống như Logistic Regression giả định ranh giới phân loại là tổ hợp tuyến tính của các đặc trưng đầu vào. Tuy nhiên, trong thực tế phân phối nội dung trên YouTube, xác suất một video bùng nổ phụ thuộc vào các mối quan hệ phi tuyến phức tạp và tương tác chéo đa biến: ví dụ, khoảng thời lượng tối ưu của một video \textit{Âm nhạc} khác hoàn toàn với video \textit{Giáo dục} hay \textit{Gaming}; hoặc tác động của khung giờ đăng thay đổi theo quy mô kênh. Bên cạnh đó, dữ liệu thu thập từ nền tảng thực tế có phân phối lệch phải rất mạnh (heavy-tailed) ở số người đăng ký hay thời lượng video, khiến các mô hình tuyến tính dễ gặp hạn chế trong việc nắm bắt quy luật cục bộ.
 
 \subsection{Ưu thế của Machine Learning và Ensemble Learning}
-Nhóm thuật toán học máy tổ hợp (Ensemble Learning) dựa trên cây quyết định gồm \textbf{Random Forest}, \textbf{XGBoost} và \textbf{LightGBM} khắc phục hiệu quả các nhược điểm trên nhờ:
+Nhóm thuật toán học máy tổ hợp (Ensemble Learning) dựa trên cây quyết định, tiêu biểu là \textbf{XGBoost} và \textbf{LightGBM}, khắc phục hiệu quả các nhược điểm trên nhờ:
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Mô hình hóa quan hệ phi tuyến tính:} Tự động tìm các ngưỡng cắt (split thresholds) phù hợp đối với những khoảng tối ưu phi tuyến như thời lượng hay khung giờ vàng phát hành.
     \item \textbf{Khả năng chịu nhiễu và bất biến với thang đo:} Không đòi hỏi chuẩn hóa phức tạp đối với các biến lệch phải mạnh như \texttt{channel\_subscribers} hay \texttt{duration\_sec}.
@@ -227,6 +226,52 @@ Nhóm thuật toán học máy tổ hợp (Ensemble Learning) dựa trên cây q
     \end{enumerate}
     \item \textbf{Chia tập dữ liệu chuẩn (Zero Data Leakage):} Chia tỷ lệ \textbf{80\% Train (31.058 dòng, tỷ lệ Viral 18,36\%)} và \textbf{20\% Test (7.765 dòng, tỷ lệ Viral 18,57\%)} bằng phương pháp \textbf{Phân tầng kép (Dual Stratification)} theo cặp \texttt{(channel\_id, is\_viral)}. Các ngưỡng thống kê (\texttt{channel\_median\_views} và sàn tương tác) chỉ được tính trên tập Train rồi ánh xạ sang tập Test.
 \end{itemize}
+
+Chi tiết các trường dữ liệu thu thập trực tiếp từ API (31 cột gốc), các trường tính toán bổ sung khi chuẩn hóa (+10 cột) và vai trò lưu trữ của từng nhóm thuộc tính được đặc tả trong Bảng~\ref{tab:data_spec} và Bảng~\ref{tab:storage_spec}.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{Bảng đặc tả chi tiết 41 thuộc tính dữ liệu (31 cột crawl từ YouTube API v3 + 10 cột chuẩn hóa).}
+    \label{tab:data_spec}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Nhóm thuộc tính} & \textbf{Các cột dữ liệu (Số lượng)} & \textbf{Nguồn / Kiểu} & \textbf{Vai trò lưu trữ \& Sử dụng} \\
+        \midrule
+        \textbf{1. Định danh \& Truy vết} & \texttt{video\_id}, \texttt{channel\_id}, \texttt{channel\_title}, \texttt{channel\_custom\_url}, \texttt{thumbnail\_url}, \texttt{crawled\_at} \textit{(6 cột)} & {\scriptsize\texttt{channels}}, {\scriptsize\texttt{videos.snippet}} (String/ISO) & Lưu để truy vết, chia phân tầng theo kênh và Error Analysis; \textbf{loại khỏi \texttt{X}} khi train để tránh học vẹt. \\
+        \midrule
+        \textbf{2. Quy mô \& Lịch sử Kênh} & \texttt{channel\_published\_at}, \texttt{channel\_country}, \texttt{channel\_subscribers}, \texttt{channel\_total\_views}, \texttt{channel\_video\_count} \textit{(5 cột)} & {\scriptsize\texttt{channels}} (\texttt{snippet}, \texttt{statistics}) (Int/String) & Lưu làm đặc trưng bối cảnh kênh (3 thông số quy mô, \texttt{channel\_age\_days}); nhánh XGBoost thử nghiệm bỏ 3 cột số liệu lúc crawl. \\
+        \midrule
+        \textbf{3. Nội dung \& Ngôn ngữ} & \texttt{title}, \texttt{description} (500 ký tự đầu), \texttt{tags} (nối \texttt{|}), \texttt{tag\_count}, \texttt{default\_language}, \texttt{default\_audio\_language}, \texttt{topic\_categories} \textit{(7 cột)} & {\scriptsize\texttt{videos}} (\texttt{snippet}, \texttt{topicDetails}) (String/Int) & \textbf{Đầu vào cốt lõi (\texttt{X})}: trích xuất tâm lý tiêu đề, TF-IDF N-grams và cờ thiếu dữ liệu. \\
+        \midrule
+        \textbf{4. Kỹ thuật, Danh mục \& Thời gian} & \texttt{category\_id}, \texttt{category\_name}, \texttt{published\_at}, \texttt{duration\_iso}, \texttt{duration\_sec}, \texttt{dimension}, \texttt{definition}, \texttt{caption}, \texttt{licensed\_content}, \texttt{made\_for\_kids} \textit{(10 cột)} & {\scriptsize\texttt{videos} (\texttt{snippet}, \texttt{contentDetails}, \texttt{status})} (Mixed) & \textbf{Đầu vào cốt lõi (\texttt{X})}: trích xuất khung giờ vàng (giờ VN), thứ trong tuần, độ dài và phân loại gốc. \\
+        \midrule
+        \textbf{5. Thống kê toàn văn Mô tả gốc} & \texttt{desc\_full\_char\_len}, \texttt{desc\_full\_word\_count}, \texttt{desc\_url\_count}, \texttt{desc\_hashtag\_count}, \texttt{desc\_has\_timestamps} \textit{(5 cột)} & Tính trước khi cắt \texttt{description} (Int) & \textbf{Đầu vào \texttt{X}}: bảo toàn 100\% thông số toàn văn mô tả gốc trước khi rút gọn xuống 500 ký tự đầu để giảm dung lượng file. \\
+        \midrule
+        \textbf{6. Hậu nghiệm \& Nhãn mục tiêu} & \texttt{view\_count}, \texttt{like\_count}, \texttt{comment\_count} \textit{(3 cột API)} + \texttt{channel\_median\_views}, \texttt{viral\_ratio}, \texttt{viral\_score\_log}, \texttt{engagement\_rate}, \texttt{is\_viral} \textit{(5 cột tính)} & {\scriptsize\texttt{videos.statistics}} + {\scriptsize\texttt{prepare\_split}} (Int/Float) & Lưu để gán nhãn \texttt{is\_viral} (Target \texttt{y}) và đối chiếu lỗi Error Analysis; \textbf{cấm tuyệt đối đưa vào \texttt{X}} (Zero Data Leakage). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{Quy chuẩn lưu trữ và quản lý các tệp dữ liệu trong thư mục \texttt{data/raw/}.}
+    \label{tab:storage_spec}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\textwidth}{@{}lccc>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Tên tệp lưu trữ} & \textbf{Quy mô} & \textbf{Dung lượng} & \textbf{Git} & \textbf{Mục đích lưu trữ} \\
+        \midrule
+        {\scriptsize\texttt{youtube\_videos\_raw.csv}} & 39.696 $\times$ 31 & 64 MB & Bỏ qua ({\scriptsize\texttt{.gitignore}}) & Bản sao lưu thô trực tiếp từ API (giữ toàn văn \texttt{description} gốc) để tái lập dữ liệu khi cần. \\
+        {\scriptsize\texttt{youtube\_train.csv}} & 31.058 $\times$ 41 & 35 MB & Lưu trên Git & Tập huấn luyện chuẩn (80\%) dùng chung cho cả 3 nhánh Baseline, XGBoost và LightGBM. \\
+        {\scriptsize\texttt{youtube\_test.csv}} & 7.765 $\times$ 41 & 8,6 MB & Lưu trên Git & Tập kiểm thử cố định (20\%) dùng để chấm điểm Benchmark công bằng giữa các mô hình. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \subsection{Tiền xử lý dữ liệu và Khám phá dữ liệu (EDA)}
 Quá trình tiền xử lý được thiết kế chặt chẽ trong \texttt{02\_Preprocessing.ipynb} và đóng gói trong \texttt{src/module3/lgbm\_features.py}, đảm bảo chỉ dùng quy tắc cố định (không tính thống kê từ tập Test):
@@ -291,11 +336,10 @@ Song song đó, nhánh \textbf{XGBoost} (\texttt{src/module3/xgboost\_features.p
 \end{itemize}
 
 \subsection{Huấn luyện mô hình}
-Hệ thống được thiết kế để đối chiếu một mô hình cơ sở (\textbf{Baseline Logistic Regression}) với ba thuật toán Ensemble hiện đại:
+Hệ thống đối chiếu nhánh cơ sở (\textbf{DummyClassifier} và \textbf{Baseline Logistic Regression}) với hai thuật toán Ensemble Learning thuộc họ Gradient Boosting, đại diện cho hai cơ chế phát triển cây khác nhau:
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{LightGBM (Đã hoàn thành):} Sử dụng \texttt{LGBMClassifier} (phiên bản 4.7.0) với cơ chế phát triển cây theo lá (leaf-wise), tận dụng khả năng xử lý native categorical (\texttt{categorical\_feature}) và ma trận thưa TF-IDF kích thước lớn.
-    \item \textbf{XGBoost (Đã hoàn thành):} Sử dụng \texttt{XGBClassifier} (\texttt{tree\_method="hist"}, \texttt{objective="binary:logistic"}) kết hợp \texttt{ColumnTransformer} (SimpleImputer + OneHotEncoder + TargetEncoder) đóng gói trọn gói trong \texttt{backend/model/xgboost\_pipeline.joblib}.
-    \item \textbf{Random Forest (\textit{Đang chờ bổ sung từ Nhánh 1}):} \textcolor{mutedgray}{\textit{[Sẽ cập nhật chi tiết pipeline xử lý missing, SVD giảm chiều văn bản và Feature Selection cho Random Forest khi nhánh hoàn tất.]}}
+    \item \textbf{XGBoost (Track 1 -- Depth-wise Gradient Boosting):} Sử dụng \texttt{XGBClassifier} (\texttt{tree\_method="hist"}) kết hợp \texttt{ColumnTransformer} (SimpleImputer + OneHotEncoder + TargetEncoder) trên 37 đặc trưng bảng thuần túy; đóng gói tại \texttt{backend/model/xgboost\_pipeline.joblib} (1,23 MB).
+    \item \textbf{LightGBM (Track 2 -- Leaf-wise Gradient Boosting):} Sử dụng \texttt{LGBMClassifier} (phiên bản 4.7.0) tận dụng native categorical (\texttt{categorical\_feature}) và ma trận thưa 12.029 đặc trưng bảng + TF-IDF; đóng gói tại \texttt{backend/model/lgbm\_pipeline.joblib} (1,97 MB).
 \end{itemize}
 
 % =====================================================================
@@ -322,20 +366,19 @@ Do tập dữ liệu bị mất cân bằng (chỉ 18,36\% video Viral ở Train
         \item \textit{Lấy mẫu và điều chuẩn:} \texttt{subsample = 0.8796}, \texttt{colsample\_bytree = 0.7468}, \texttt{reg\_alpha = 0.0002}, \texttt{reg\_lambda = 5.3995} — áp dụng phạt $L_2$ mạnh để chống quá khớp.
         \item \textit{Xử lý mất cân bằng \& Ngưỡng OOF:} \texttt{scale\_pos\_weight = 3.4045}; ngưỡng quyết định tối ưu F1 tìm trên dự đoán out-of-fold của tập Train là \textbf{0,4607} (OOF F1 = 0,4843).
     \end{itemize}
-    \item \textbf{Random Forest:} \textcolor{mutedgray}{\textit{[Đang chờ kết quả Optuna tuning từ Nhánh 1.]}}
 \end{itemize}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{figures/optuna_history.png}
-    \caption{Lịch sử tối ưu PR-AUC qua 30 trial Optuna và mức độ quan trọng của các siêu tham số (LightGBM).}
+    \caption{Lịch sử tối ưu PR-AUC qua 30 trial Optuna (PR-AUC CV tốt nhất = 0,5535) và mức độ ảnh hưởng của các siêu tham số trên LightGBM.}
     \label{fig:optuna_history}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.80\textwidth]{figures/oof_threshold_curve.png}
-    \caption{Đường cong Precision, Recall và F1 theo ngưỡng xác suất trên dự đoán out-of-fold của tập Train (ngưỡng tối ưu = 0,343).}
+    \caption{Đường cong Precision, Recall và F1 theo ngưỡng xác suất trên dự đoán out-of-fold của tập Train (LightGBM, ngưỡng tối ưu = 0,343).}
     \label{fig:oof_threshold}
 \end{figure}
 
@@ -354,30 +397,29 @@ Vì bài toán thuộc dạng phân loại nhị phân mất cân bằng (tỷ l
 \end{itemize}
 
 \subsection{So sánh hiệu năng}
-Bảng~\ref{tab:benchmark} và Bảng~\ref{tab:extended_metrics} tổng hợp đầy đủ hiệu năng của nhánh Baseline (\texttt{notebooks/track\_baseline/01\_Baseline\_Modeling.ipynb}) cùng các mô hình Ensemble trên tập kiểm thử độc lập \texttt{youtube\_test.csv} (7.765 video, trong đó có 1.442 video Viral).
+Bảng~\ref{tab:benchmark} và Bảng~\ref{tab:extended_metrics} tổng hợp đầy đủ hiệu năng của nhánh Baseline (\path{notebooks/track_baseline/01_Baseline_Modeling.ipynb}) cùng các mô hình Ensemble trên tập kiểm thử độc lập \texttt{youtube\_test.csv} (7.765 video, trong đó có 1.442 video Viral).
 
 \begin{table}[H]
     \centering
-    \small
-    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
     \caption{Tổng hợp hiệu năng phân loại các mô hình trên tập kiểm thử \texttt{youtube\_test.csv}.}
     \label{tab:benchmark}
     \renewcommand{\arraystretch}{1.22}
-    \begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}ccccc>{\raggedright\arraybackslash}X@{}}
         \toprule
         \textbf{Mô hình} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} & \textbf{Ghi chú} \\
         \midrule
-        DummyClassifier (\texttt{most\_frequent}) & 0,5000 & 0,1857 & 0,0000 & 0,0000 & 0,0000 & Đoán toàn bộ 0 (Acc 81,43\%) \\
+        DummyClassifier (\texttt{most\_freq}) & 0,5000 & 0,1857 & 0,0000 & 0,0000 & 0,0000 & Đoán toàn bộ 0 (Acc 81,43\%) \\
         Baseline LogReg (thr 0,50) & 0,8025 & 0,5066 & 0,3535 & 0,6506 & 0,2427 & Tuyến tính mặc định \\
-        Baseline LogReg (OOF thr 0,254) & 0,8025 & 0,5066 & 0,4969 & 0,4302 & 0,5881 & Tuyến tính tối ưu ngưỡng \\
+        Baseline LogReg (OOF 0,254) & 0,8025 & 0,5066 & 0,4969 & 0,4302 & 0,5881 & Tuyến tính tối ưu ngưỡng \\
         Baseline LogReg (\texttt{balanced}) & 0,7998 & 0,4932 & 0,4999 & 0,3953 & 0,6796 & Cân bằng trọng số lớp \\
         \midrule
-        LightGBM mặc định (thr 0,50) & 0,8283 & 0,5669 & 0,3469 & \textbf{0,7381} & 0,2268 & Chưa tuning, Recall thấp \\
-        LightGBM + Optuna (thr 0,50) & 0,8397 & 0,5843 & 0,5073 & 0,5690 & 0,4577 & Sau tuning Optuna \\
-        \textbf{LightGBM + Optuna (thr 0,343)} & \textbf{0,8397} & \textbf{0,5843} & \textbf{0,5370} & 0,4402 & \textbf{0,6886} & \textbf{Tốt nhất hiện tại} \\
+        LightGBM mặc định (0,50) & 0,8283 & 0,5669 & 0,3469 & \textbf{0,7381} & 0,2268 & Chưa tuning, Recall thấp \\
+        LightGBM + Optuna (0,50) & 0,8397 & 0,5843 & 0,5073 & 0,5690 & 0,4577 & Sau tuning Optuna \\
+        \textbf{LightGBM + Optuna (0,343)} & \textbf{0,8397} & \textbf{0,5843} & \textbf{0,5370} & 0,4402 & \textbf{0,6886} & \textbf{Tốt nhất (12.029 cột)} \\
         \midrule
-        XGBoost + Optuna (thr 0,461) & 0,8088 & 0,5322 & 0,5084 & 0,4270 & 0,6283 & 37 cột bảng (không TF-IDF) \\
-        Random Forest (Optuna) & \textit{[Chờ]} & \textit{[Chờ]} & \textit{[Chờ]} & \textit{[Chờ]} & \textit{[Chờ]} & \textit{Bổ sung từ Nhánh 1} \\
+        XGBoost + Optuna (0,461) & 0,8088 & 0,5322 & 0,5084 & 0,4270 & 0,6283 & 37 cột bảng (nhanh nhất) \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -417,29 +459,32 @@ Bảng~\ref{tab:benchmark} và Bảng~\ref{tab:extended_metrics} tổng hợp đ
     \par
     \includegraphics[width=0.52\textwidth]{figures/xgb_confusion_matrix.png}
     \par\small (b) XGBoost + Optuna (ngưỡng 0,461)
-    \caption{So sánh ma trận nhầm lẫn (Confusion Matrix) trên tập Test giữa LightGBM và XGBoost.}
+    \caption{So sánh ma trận nhầm lẫn (Confusion Matrix) trên tập Test của 2 mô hình Ensemble sau Optuna Tuning: LightGBM và XGBoost.}
     \label{fig:cm}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{figures/lgbm_feature_importance.png}
-    \caption{Đóng góp của các nhóm đặc trưng và Top đặc trưng quan trọng nhất theo Gain của LightGBM.}
+    \caption{Top 20 đặc trưng quan trọng nhất theo Gain của mô hình LightGBM + Optuna.}
     \label{fig:feat_imp}
 \end{figure}
 
 \subsubsection{Phân tích hiệu năng, lỗi dự đoán (Error Analysis) và thực nghiệm đặc trưng kênh}
 \begin{enumerate}[leftmargin=1.5em]
     \item \textbf{Ý nghĩa của nhánh Baseline (\texttt{Dummy} \& \texttt{LogisticRegression}):} Kết quả Bảng~\ref{tab:benchmark}--\ref{tab:extended_metrics} chứng minh rõ lý do không dùng Accuracy: \texttt{DummyClassifier} đoán toàn bộ lớp 0 vẫn đạt Accuracy \textbf{81,43\%} nhưng F1 bằng 0. Đối với \texttt{LogisticRegression}, ngay cả khi đã tối ưu công bằng ngưỡng phân loại trên OOF (ngưỡng \textbf{0,254}, nâng F1 từ 0,3535 lên \textbf{0,4969}) hoặc bật \texttt{class\_weight="balanced"} (F1 = \textbf{0,4999}), hiệu năng vẫn bị giới hạn ở \texttt{PR-AUC = 0,5066} và thua rõ rệt cả XGBoost (\texttt{0,5322}) lẫn LightGBM (\texttt{0,5843}).
-    \item \textbf{Cân bằng giữa tốc độ suy luận, chất lượng xác suất và độ chính xác:} Xét Bảng~\ref{tab:extended_metrics}, \textbf{XGBoost + Optuna} có tốc độ dự đoán nhanh gấp \textbf{6,4 lần} (\textbf{0,283 giây} cho 7.765 video so với 1,801 giây của LightGBM) vì không phải chạy 3 bộ biến đổi TF-IDF; tuy nhiên \texttt{scale\_pos\_weight = 3,40} làm xác suất dự đoán dịch lên cao khiến Log-Loss (0,4383) và Brier Score (0,1421) cao hơn. Trong khi đó, \textbf{LightGBM + Optuna} đạt đồng thời độ chính xác xếp hạng cao nhất (\texttt{ROC-AUC = 0,8397}, \texttt{PR-AUC = 0,5843}) và hiệu chuẩn xác suất tốt nhất (\textbf{Log-Loss = 0,3671}, \textbf{Brier = 0,1162}).
-    \item \textbf{Hiệu quả tối ưu và khả năng tổng quát hóa:} Tinh chỉnh Optuna giúp PR-AUC của LightGBM tăng từ 0,5669 lên \textbf{0,5843} (+0,0174) và ROC-AUC tăng từ 0,8283 lên \textbf{0,8397} (+0,0114) so với LightGBM mặc định, vượt xa Baseline Logistic Regression (+0,0777 PR-AUC) và gấp \textbf{3,15 lần} ngưỡng ngẫu nhiên (0,1857). Điểm CV PR-AUC (0,5535) bám sát Test PR-AUC (0,5843), khẳng định khả năng tổng quát hóa ổn định.
-    \item \textbf{So sánh LightGBM và XGBoost \& Phân tích lỗi (Error Analysis):} Trên tập Test, \textbf{LightGBM + Optuna} dẫn đầu ở cả 5 chỉ số chính so với \textbf{XGBoost + Optuna} (\texttt{ROC-AUC}: 0,8397 so với 0,8088; \texttt{PR-AUC}: 0,5843 so với 0,5322; \texttt{F1}: 0,5370 so với 0,5084). Sự chênh lệch \texttt{+0,0521 PR-AUC} đến từ việc LightGBM kết hợp thêm 12.000 đặc trưng văn bản TF-IDF và thông số quy mô kênh. Ngược lại, XGBoost dù chỉ sử dụng 37 đặc trưng bảng thuần túy (không dùng TF-IDF và bỏ 3 cột sub/view kênh) vẫn đạt PR-AUC 0,5322 (gấp 2,87 lần đoán ngẫu nhiên), với ma trận nhầm lẫn \textbf{TN = 5.107, FP = 1.216, FN = 536, TP = 906} (Recall \textbf{62,83\%}), so với LightGBM là \textbf{TN = 5.060, FP = 1.263, FN = 449, TP = 993} (Recall \textbf{68,86\%}). Phân tích lỗi chi tiết trên cả hai mô hình cho thấy điểm chung rõ rệt:
+    \item \textbf{So sánh độ chính xác và khả năng tổng quát hóa của 2 mô hình Ensemble:}
     \begin{itemize}[leftmargin=1.5em]
-        \item \textit{Nhóm bỏ sót (FN):} Ở LightGBM thường rơi vào các kênh quy mô nhỏ nhất (nhóm Q1 chỉ đạt Recall \textbf{34,3\%}); ở XGBoost tập trung vào các video thiếu tags (\texttt{tag\_count = 0}, tỷ lệ viral trên Train vẫn đạt 15,20\%) và video ngắn $\le 60$ giây (chỉ 12,86\% viral) nhưng bất ngờ bùng nổ nhờ xu hướng nội dung.
-        \item \textit{Nhóm báo nhầm (FP):} Ở cả hai mô hình, phần lớn các ca báo nhầm đều có hình thức metadata rất tốt (thuộc danh mục \textit{Gaming}, gắn $\ge 27$ tags — nhóm có tỷ lệ viral 26,63\% trên Train, hoặc kênh quy mô lớn) nhưng thực tế video không vượt được ngưỡng gấp đôi trung vị của chính kênh đó. Ngược lại, danh mục \textit{Music} đạt Recall rất cao trên LightGBM (\textbf{92,0\%}).
+        \item \textbf{LightGBM + Optuna} đạt hiệu năng tốt nhất trên tập Test và dẫn đầu ở cả 5 chỉ số chính so với XGBoost + Optuna: \textbf{ROC-AUC = 0,8397}, \textbf{PR-AUC = 0,5843} (gấp \textbf{3,15 lần} đoán ngẫu nhiên), \textbf{F1 = 0,5370} và \textbf{Recall cao nhất (68,86\%}, bắt đúng \textbf{993/1.442} video Viral). So với LightGBM mặc định, tinh chỉnh Optuna giúp PR-AUC tăng từ 0,5669 lên 0,5843 (+0,0174) và ROC-AUC tăng từ 0,8283 lên 0,8397 (+0,0114); khoảng cách CV--Test chặt chẽ (CV PR-AUC 0,5535 so với Test 0,5843) và dung lượng file gọn nhẹ chỉ \textbf{1,97 MB}.
+        \item \textbf{XGBoost + Optuna} dù chỉ dùng 37 đặc trưng bảng thuần túy (không dùng TF-IDF và bỏ 3 cột quy mô kênh) vẫn đạt \textbf{ROC-AUC = 0,8088}, \textbf{PR-AUC = 0,5322} (gấp 2,87 lần đoán ngẫu nhiên) và \textbf{F1 = 0,5084}, chứng minh năng lực học tương tác bảng phi tuyến mạnh mẽ. Khoảng chênh lệch \texttt{+0,0521 PR-AUC} của LightGBM đến từ việc kết hợp thêm 12.000 đặc trưng văn bản TF-IDF và thông số quy mô kênh.
     \end{itemize}
-    \item \textbf{Tầm quan trọng của các nhóm đặc trưng:} Phân tích Gain (Hình~\ref{fig:feat_imp}) cho thấy \textbf{nhóm văn bản TF-IDF chiếm tới 50,6\%} tổng mức đóng góp (riêng TF-IDF của \texttt{description} chiếm \textbf{30,6\%}), tiếp theo là nhóm đặc trưng bảng khác (\textbf{25,5\%}, nổi bật là \texttt{duration\_sec} và \texttt{category\_name}) và nhóm thông tin kênh (\textbf{24,0\%}).
-    \item \textbf{Thí nghiệm loại bỏ 4 đặc trưng kênh (Ablation Study):} Để kiểm chứng mức độ phụ thuộc vào 4 đặc trưng quy mô/tuổi kênh tại thời điểm thu thập (\texttt{channel\_subscribers}, \texttt{channel\_total\_views}, \texttt{channel\_video\_count}, \texttt{channel\_age\_days}), nhóm huấn luyện lại pipeline với cờ \texttt{use\_channel=False}. Kết quả cho thấy Test PR-AUC chỉ giảm nhẹ từ 0,5843 xuống \textbf{0,5566} (-4,74\%) và Test ROC-AUC giảm từ 0,8397 xuống \textbf{0,8241}. Điều này khẳng định mô hình học được tín hiệu cốt lõi từ chính nội dung và cấu hình video chứ không phụ thuộc máy móc vào quy mô kênh.
+    \item \textbf{Cân bằng giữa tốc độ suy luận và hiệu chuẩn xác suất:} Xét Bảng~\ref{tab:extended_metrics}, \textbf{XGBoost + Optuna} dự đoán nhanh nhất (\textbf{0,283 giây} cho 7.765 video, nhanh gấp \textbf{6,4 lần} so với 1,801 giây của LightGBM) vì không cần vector hóa văn bản TF-IDF; tuy nhiên \texttt{scale\_pos\_weight = 3,40} làm xác suất bị đẩy lên cao (Log-Loss 0,4383; Brier 0,1421). Ngược lại, \textbf{LightGBM + Optuna} đạt hiệu chuẩn xác suất tốt nhất toàn bảng (\textbf{Log-Loss = 0,3671}, \textbf{Brier = 0,1162}).
+    \item \textbf{Phân tích lỗi dự đoán (Error Analysis) trên 2 mô hình:} Đối chiếu ma trận nhầm lẫn (Hình~\ref{fig:cm}) cho thấy LightGBM bỏ sót ít video Viral hơn (FN = \textbf{449} so với \textbf{536} của XGBoost), trong khi XGBoost báo nhầm ít hơn đôi chút (FP = \textbf{1.216} so với \textbf{1.263}). Phân tích các trường hợp dự đoán sai cực đoan trên hai mô hình chỉ ra các quy luật sau:
+    \begin{itemize}[leftmargin=1.5em]
+        \item \textit{Nhóm bỏ sót (FN):} Ở LightGBM, lỗi bỏ sót thường rơi vào các kênh quy mô nhỏ nhất (nhóm Q1 chỉ đạt Recall \textbf{34,3\%}); ở XGBoost, lỗi tập trung vào các video thiếu tags (\texttt{tag\_count = 0}, tỷ lệ viral trên Train vẫn đạt 15,20\%) và video ngắn $\le 60$ giây (chỉ 12,86\% viral) nhưng bất ngờ bùng nổ nhờ nội dung âm thanh/hình ảnh hoặc xu hướng đột biến không thể hiện trong metadata.
+        \item \textit{Nhóm báo nhầm (FP):} Phần lớn các ca báo nhầm đều có siêu dữ liệu rất "đẹp" (như video \texttt{\_yrn-sSvcj8} thuộc danh mục \textit{Gaming}, kênh lớn, gắn 31 tags) nhưng thực tế chỉ đạt \texttt{viral\_ratio = 0,95} nên không vượt chuẩn nhãn Viral. Ngược lại, danh mục \textit{Music} có độ nhận diện rất cao ở LightGBM (\textbf{92,0\%} Recall).
+    \end{itemize}
+    \item \textbf{Tầm quan trọng đặc trưng \& Thí nghiệm loại bỏ 4 đặc trưng kênh (Ablation Study):} Phân tích Gain của LightGBM (Hình~\ref{fig:feat_imp}) cho thấy \textbf{nhóm văn bản TF-IDF chiếm tới 50,6\%} tổng mức đóng góp (riêng TF-IDF của \texttt{description} chiếm \textbf{30,6\%}), tiếp theo là nhóm đặc trưng bảng khác (\textbf{25,5\%}, nổi bật là \texttt{duration\_sec} và \texttt{category\_name}) và nhóm thông tin kênh (\textbf{24,0\%}). Thí nghiệm Ablation bỏ 4 đặc trưng kênh trên LightGBM chỉ làm Test PR-AUC giảm nhẹ 4,74\% (từ 0,5843 xuống \textbf{0,5566}; Test ROC-AUC \textbf{0,8241}), khẳng định mô hình khai thác tín hiệu thực chất từ nội dung và cấu hình video.
 \end{enumerate}
 
 % =====================================================================
@@ -448,14 +493,17 @@ Bảng~\ref{tab:benchmark} và Bảng~\ref{tab:extended_metrics} tổng hợp đ
 \section{Kết luận và hướng phát triển}
 
 \subsection{Kết luận}
-Ở giai đoạn hiện tại, nhóm đã hoàn thiện trọn vẹn quy trình thu thập dữ liệu sạch từ YouTube Data API v3 (38.823 video từ 223 kênh), thiết lập chuẩn gán nhãn 3 lớp không rò rỉ dữ liệu và triển khai thành công hai mô hình Ensemble đóng gói dạng Pipeline: \textbf{LightGBM + Optuna} (\texttt{backend/model/lgbm\_pipeline.joblib}) và \textbf{XGBoost + Optuna} (\texttt{backend/model/xgboost\_pipeline.joblib}). Trên tập kiểm thử độc lập, \textbf{LightGBM + Optuna} hiện tạm dẫn đầu với \textbf{ROC-AUC = 0,8397}, \textbf{PR-AUC = 0,5843} và \textbf{F1 = 0,5370}, khẳng định giá trị rõ rệt của đặc trưng văn bản TF-IDF N-grams (đóng góp 50,6\% Gain). Trong khi đó, \textbf{XGBoost + Optuna} chứng minh năng lực tổng quát hóa gọn nhẹ (\textbf{ROC-AUC = 0,8088}, \textbf{PR-AUC = 0,5322}, \textbf{F1 = 0,5084}) chỉ từ 37 đặc trưng bảng thuần túy không cần TF-IDF hay 3 cột quy mô kênh. Kết quả nhánh \textbf{Random Forest} sẽ được cập nhật để hoàn tất bảng so sánh cả ba mô hình.
+Nghiên cứu đã xây dựng và kiểm định hoàn chỉnh quy trình học máy dự đoán tiềm năng Viral video YouTube trên bộ dữ liệu thực tế \textbf{38.823 video từ 223 kênh Việt Nam} với bộ tiêu chí gán nhãn 3 lớp và thiết kế chống rò rỉ dữ liệu nghiêm ngặt. Thông qua thực nghiệm so sánh giữa nhánh \textbf{Baseline} và hai mô hình Ensemble (\textbf{LightGBM}, \textbf{XGBoost}), nhóm rút ra các kết luận chính:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Hiệu năng vượt trội của Ensemble Learning:} Cả hai mô hình sau tối ưu Optuna và ngưỡng OOF đều vượt xa Baseline tuyến tính (\texttt{PR-AUC = 0,5066}). Trong đó, \textbf{LightGBM + Optuna} (\texttt{lgbm\_pipeline.joblib}) dẫn đầu về độ chính xác xếp hạng, độ phủ và hiệu chuẩn xác suất (\textbf{ROC-AUC = 0,8397}, \textbf{PR-AUC = 0,5843}, \textbf{F1 = 0,5370}, \textbf{Recall = 68,86\%}, \textbf{Log-Loss = 0,3671}) với kích thước triển khai gọn nhẹ (1,97 MB); còn \textbf{XGBoost + Optuna} (\texttt{xgboost\_pipeline.joblib}) đạt \textbf{ROC-AUC = 0,8088}, \textbf{PR-AUC = 0,5322}, \textbf{F1 = 0,5084} và tốc độ dự đoán nhanh nhất (0,283 giây) chỉ với 37 đặc trưng bảng.
+    \item \textbf{Khuyến nghị lựa chọn triển khai:} Ưu tiên \textbf{LightGBM + Optuna} nếu đặt mục tiêu độ chính xác F1/PR-AUC, độ phủ Recall và xác suất tin cậy cao nhất, đồng thời cần giải thích trực tiếp từng từ khóa TF-IDF qua SHAP trên ứng dụng Web App; hoặc \textbf{XGBoost + Optuna} khi ưu tiên tốc độ suy luận và gói mô hình nhỏ gọn (1,23 MB) chỉ với 37 đặc trưng bảng.
+\end{itemize}
 
 \subsection{Hướng phát triển}
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Hoàn thiện Benchmark 3 mô hình:} Ghép nối kết quả từ nhánh \textit{Random Forest} vào Bảng~\ref{tab:benchmark} để chốt mô hình chiến thắng cuối cùng (\texttt{best\_model.joblib}).
-    \item \textbf{Giải thích mô hình (Explainable AI):} Triển khai \texttt{05\_Explainability.ipynb} sử dụng \textbf{SHAP (\texttt{TreeExplainer})} và \textbf{LIME} để định lượng mức đóng góp của từng từ khóa trong tiêu đề, khung giờ đăng và thời lượng đối với từng video cụ thể.
-    \item \textbf{Triển khai hệ thống Web App:} Tích hợp pipeline vào REST API \textbf{FastAPI} (\texttt{/health}, \texttt{/predict}) và giao diện \textbf{Streamlit} giúp người dùng thử nghiệm chỉnh sửa tiêu đề và cấu hình phát hành theo thời gian thực.
-    \item \textbf{Mở rộng đa phương thức (Multimodal):} Tích hợp thêm đặc trưng thị giác từ ảnh bìa (\texttt{thumbnail\_url}) bằng các mô hình học sâu (CLIP/ResNet) và mô hình ngôn ngữ PhoBERT cho tiếng Việt để nâng cao độ chính xác.
+    \item \textbf{Giải thích mô hình (Explainable AI -- \texttt{05\_Explainability.ipynb}):} Áp dụng \textbf{SHAP (\texttt{TreeExplainer})} và \textbf{LIME} lên mô hình chiến thắng để trực quan hóa mức đóng góp của từng đặc trưng (khung giờ đăng, thời lượng, tỷ lệ viết hoa, từ khóa tiêu đề) đối với từng video cụ thể.
+    \item \textbf{Triển khai hệ thống Web App (FastAPI \& Streamlit):} Đóng gói \texttt{best\_model.joblib} vào REST API \textbf{FastAPI} (\texttt{/health}, \texttt{/predict}) kết nối giao diện \textbf{Streamlit} cho phép nhà sáng tạo nội dung thử nghiệm chỉnh sửa tiêu đề và cấu hình phát hành theo thời gian thực.
+    \item \textbf{Mở rộng đa phương thức (Multimodal):} Tích hợp thêm đặc trưng thị giác từ ảnh bìa (\texttt{thumbnail\_url}) bằng CLIP/ResNet và mô hình ngôn ngữ PhoBERT cho tiếng Việt nhằm xử lý nhóm video ngắn/kênh nhỏ hiện còn bị bỏ sót.
 \end{itemize}
 
 % =====================================================================
