@@ -18,7 +18,6 @@ Một thay đổi của dữ liệu cần biết: bản `channel_history.csv` đ
 ## 2. Những gì đã có sẵn
 
 | Thành phần | Nội dung |
-|---|---|
 | `src/module3/shared_data.py` | Nạp dữ liệu, danh sách vai trò cột, gắn cột phụ, chặn cột cấm |
 | `src/module3/evaluation.py` | Chia fold cố định, chấm điểm CV, ngưỡng F1, hiệu chuẩn, báo cáo theo lát |
 | `data/processed/channel_folds.csv` | 223 kênh → 3 cách chia 5 fold (`fold`, `fold_r2`, `fold_r3`) |
